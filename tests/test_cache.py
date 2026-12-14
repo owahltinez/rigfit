@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import shutil
 import time
 from pathlib import Path
 
@@ -48,22 +49,38 @@ def test_solve_cache_roundtrip_and_lru_prune(monkeypatch, tmp_path: Path) -> Non
     assert remaining == {"k0", "k3", "k4"}
 
 
+# Stands in for _solve: one failing result without running MuJoCo or Chrome
+def fake_solve(recipes, out, workers, body, draft=False, use_cache=True, on_ready=None):
+    p = out / f"{recipes[0].id}.json"
+    res = {"id": recipes[0].id, "version": 0}
+    p.write_text('{"id":"squat_barbell","version":0}\n', encoding="utf-8")
+    if on_ready:
+        on_ready(recipes[0].id, res, p)
+    return [(recipes[0].id, res)]
+
+
 def test_render_writes_nothing_when_checks_fail(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     out_dir = tmp_path / "out"
-
-    # Stub _solve to deliver one failing result without running MuJoCo or Chrome
-    def fake_solve(recipes, out, workers, body, draft=False, use_cache=True, on_ready=None):
-        p = out / f"{recipes[0].id}.json"
-        res = {"id": recipes[0].id, "version": 0}
-        p.write_text('{"id":"squat_barbell","version":0}\n', encoding="utf-8")
-        if on_ready:
-            on_ready(recipes[0].id, res, p)
-        return [(recipes[0].id, res)]
-
     monkeypatch.setattr("rigfit.cli._solve", fake_solve)
     monkeypatch.setattr("rigfit.cli._bun_exe", lambda: "nonexistent-bun-binary")
     res = CliRunner().invoke(cli, ["render", "squat_barbell", "--out", str(out_dir), "--no-cache"])
     assert res.exit_code != 0
     assert "failing checks" in res.output
     assert not out_dir.exists() or not list(out_dir.glob("*.png"))
+
+
+def test_render_builds_a_missing_skeleton_without_rewriting_committed_skins(monkeypatch, tmp_path: Path) -> None:
+    # A fresh clone: committed body skins, no gitignored skeleton.glb
+    root = tmp_path / "repo"
+    bodies = root / "assets" / "bodies"
+    bodies.mkdir(parents=True)
+    shutil.copy(cache.BODIES_DIR / "default.npz", bodies / "default.npz")
+    (bodies / "default.glb").write_bytes(b"committed skin")
+    monkeypatch.setattr("rigfit.cli.__file__", str(root / "rigfit" / "cli.py"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setattr("rigfit.cli._solve", fake_solve)
+    monkeypatch.setattr("rigfit.cli._bun_exe", lambda: "nonexistent-bun-binary")
+    CliRunner().invoke(cli, ["render", "squat_barbell", "--out", str(tmp_path / "out"), "--no-cache"])
+    assert (root / "assets" / "skeleton.glb").exists()
+    assert (bodies / "default.glb").read_bytes() == b"committed skin"

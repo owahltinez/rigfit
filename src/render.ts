@@ -102,7 +102,7 @@ function slimExercise(ex: SolvedExercise, frames: boolean): string {
 
 async function startAssetServer() {
   if (!fs.existsSync(path.join(ASSETS_DIR, "skeleton.glb"))) {
-    const res = Bun.spawnSync(["uv", "run", "--frozen", "rigfit", "build-assets", "--out-dir", ASSETS_DIR], {
+    const res = Bun.spawnSync(["uv", "run", "--frozen", "rigfit", "build-assets", "--out-dir", ASSETS_DIR, "--no-skins"], {
       cwd: ROOT,
       stdout: "inherit",
       stderr: "inherit",

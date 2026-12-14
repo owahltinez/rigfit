@@ -135,8 +135,9 @@ def _bodies() -> list[str]:
 
 @cli.command("build-assets", hidden=True)
 @click.option("--out-dir", type=click.Path(path_type=Path), default=Path("assets"))
-def cmd_build_assets(out_dir: Path) -> None:
-    stats = build_all_assets(out_dir=out_dir)
+@click.option("--skins/--no-skins", default=True, help="Also rewrite the committed body skin GLBs.")
+def cmd_build_assets(out_dir: Path, skins: bool) -> None:
+    stats = build_all_assets(out_dir=out_dir, skins=skins)
     click.echo(
         f"Built {stats['boneNodes']} bone nodes ({stats['verts']} verts, {stats['tris']} tris, "
         f"{stats['bytes'] / 1e6:.2f} MB), {stats['muscles']} Hill-type muscles ({stats['massKg']} kg)"
@@ -207,7 +208,7 @@ def cmd_render(ids: tuple[str, ...], out_dir: Path, body: str, style: str, frame
     recipes = [by_id[i] for i in (dict.fromkeys(ids) if ids else SHIPPED)]
     repo_root = Path(__file__).resolve().parent.parent
     if not (repo_root / "assets" / "skeleton.glb").exists():
-        build_all_assets(out_dir=repo_root / "assets")
+        build_all_assets(out_dir=repo_root / "assets", skins=False)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_solved = Path(tmp) / "solved"
         tmp_out = Path(tmp) / "out"

@@ -280,10 +280,11 @@ def build_skin_glb(myo: MyoBody, out_glb: Path) -> dict:
     return {"verts": len(verts), "tris": len(faces), "bytes": out_glb.stat().st_size}
 
 
-def build_all_assets(out_dir: Path = Path("assets")) -> dict:
+def build_all_assets(out_dir: Path = Path("assets"), skins: bool = True) -> dict:
+    """Build the gitignored skeleton.glb and, with `skins`, rewrite every committed body skin GLB."""
     myo = MyoBody()
     out_dir.mkdir(parents=True, exist_ok=True)
     glb_stats = build_skeleton_glb(myo, out_dir / "skeleton.glb")
-    for body_npz in sorted((out_dir / "bodies").glob("*.npz")):
+    for body_npz in sorted((out_dir / "bodies").glob("*.npz")) if skins else ():
         build_skin_glb(MyoBody(body_npz.stem), body_npz.with_suffix(".glb"))
     return {**glb_stats, "muscles": len(myo.muscle_meta), "massKg": round(myo.total_mass_kg, 2)}
