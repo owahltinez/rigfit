@@ -19,7 +19,7 @@ from rigfit.wbc import WholeBodyController
 
 # Rounding-level nudges and larger ones, either way: none may tip a solve onto another branch
 NUDGES = (1e-12, -1e-12, 1e-4, -1e-4)
-ANGLE_TOL_DEG = 0.05  # how far any exported joint angle, or the worst form excess, may move between the nudged solves
+ANGLE_TOL_DEG = 0.2  # how far a joint angle or the form excess may move: macOS arm64 noise reaches 0.11 deg, a branch flip moves degrees
 
 _MYO: MyoBody | None = None
 _RECIPES: dict[str, ExerciseRecipe] | None = None
