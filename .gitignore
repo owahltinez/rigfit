@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+.cache/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+solved/
+out/
+assets/skeleton.glb

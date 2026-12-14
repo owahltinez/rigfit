@@ -1,0 +1,47 @@
+[project]
+name = "rigfit"
+version = "0.1.0"
+description = "MuJoCo forward-dynamics musculoskeletal weightlifting simulator and studio renderer"
+license = "MIT"
+authors = [
+    { name = "Oscar Wahltinez", email = "oscar@wahltinez.org" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.5.1",
+    "mujoco>=4.0.1",
+    "musclemimic-models>=1.0.6",
+    "numpy>=2.5.5",
+    "pygltflib>=1.16.5",
+    "qpsolvers[daqp]>=4.13.0",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+rigfit = "rigfit.cli:cli"
+
+[project.optional-dependencies]
+body = [
+    "anny>=0.6.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-xdist>=3.8.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+# Slow tests solve a recipe sample on every body preset, or the whole catalog nudged: run them with `pytest -m slow`
+markers = ["slow: solves on every body preset or the whole catalog"]
+# Tests spread over every core (pytest-xdist); `-n 0` runs them in one process
+addopts = "-m 'not slow' -n auto --dist worksteal"

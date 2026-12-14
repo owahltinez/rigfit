@@ -1,0 +1,48 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: uv run --frozen ruff check rigfit/ tests/
+      - run: uv run --frozen rigfit --help > /dev/null
+      - run: uv run --frozen rigfit build-assets
+      - run: uv run --frozen rigfit solve --only gobletsquat_dumbbell,pullup_bodyweight --out-dir /tmp/solve-smoke
+      - run: bun install --frozen-lockfile && bun run typecheck
+      - run: RIGFIT_SOLVED_DIR=/tmp/solve-smoke bun test
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          enable-cache: true
+
+      # Each shard runs every 16th test, spread over the runner's cores (full catalog + continuity)
+      - run: uv run --frozen pytest -q --shard ${{ matrix.shard }}/16
