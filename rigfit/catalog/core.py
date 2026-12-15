@@ -1131,11 +1131,11 @@ CORE_TEMPLATES: list[MovementTemplate] = [
             "knee": (0, 25),
             "elbow": (88, 142),
         },
-        reach={"start": {"flex_extension": (-2, 12), "hip": (-5, 18)}, "end": {"flex_extension": (-28, -22), "hip": (-5, 20)}},
+        reach={"start": {"flex_extension": (-6, 4), "hip": (-5, 18)}, "end": {"flex_extension": (-28, -22), "hip": (-5, 20)}},
         camera=(62.0, 14.0),
         start_pose=PoseIntent(
             joints={
-                "neck": -10, "lumbar": 6, "hip": 8, "hip_add": -4, "hip_rot": 0, "knee": 12, "ankle": -6,
+                "neck": -10, "lumbar": 0, "hip": 8, "hip_add": -4, "hip_rot": 0, "knee": 12, "ankle": -6,
                 "elv": 74, "shoulder": 84, "shoulder_rot": -10, "elbow": 118, "pro_sup": 70, "wrist_flex": 0,
             },
             pelvis_pos_r=(0.0, 0.92, -0.01),
@@ -1163,7 +1163,7 @@ CORE_TEMPLATES: list[MovementTemplate] = [
             ),
         ),
     ),
-    # 2. Kneeling Cable Crunch: rope held beside temples facing high pulley, curling ribs toward pelvis
+    # 2. Kneeling Cable Crunch: thighs vertical, hips hinged ~45 deg and locked, rope at temples, only the spine curls
     MovementTemplate(
         ez_id="crunch",
         name="Crunch",
@@ -1174,39 +1174,37 @@ CORE_TEMPLATES: list[MovementTemplate] = [
             **SQUARE,
             **NEUTRAL_WRIST,
             "neck": (-20, 5),
-            "hip": (35, 85),
+            "hip": (40, 56),
             "hip_add": (-10, 6),
             "hip_rot": (-15, 15),
             "elbow": (85, 138),
         },
-        reach={"start": {"flex_extension": (-6, 10), "hip": (35, 75)}, "end": {"flex_extension": (-28, -16), "hip": (45, 85)}},
+        reach={"start": {"flex_extension": (-6, 8), "hip": (42, 54)}, "end": {"flex_extension": (-28, -18), "hip": (42, 54)}},
         camera=(68.0, 14.0),
         start_pose=PoseIntent(
             joints={
-                "neck": -12, "lumbar": 2, "hip": 62, "hip_add": -3, "hip_rot": 0, "knee": 110, "ankle": -24,
+                "neck": -12, "lumbar": 2, "hip": 48, "hip_add": -3, "hip_rot": 0, "knee": 110, "ankle": -24,
                 "mtp_angle_l": -24, "mtp_angle_r": -24,
-                "elv": 72, "shoulder": 88, "shoulder_rot": -6, "elbow": 116, "pro_sup": 15, "wrist_flex": 0,
+                "elv": 72, "shoulder": 106, "shoulder_rot": -6, "elbow": 132, "pro_sup": 15, "wrist_flex": 0,
             },
-            pelvis_pos_r=(0.0, 0.44, -0.48),
-            pelvis_deg=(18.0, 0.0, 0.0),
-            hand_pos_l_r=(0.11, 1.00, -0.22),
-            hand_pos_r_r=(-0.11, 1.00, -0.22),
+            pelvis_pos_r=(0.0, 0.50, -0.26),
+            pelvis_deg=(45.0, 0.0, 0.0),
             palm_dir_r=(-1.0, 0.0, 0.0),
         ),
         end_pose=PoseIntent(
             joints={
-                "neck": -6, "lumbar": -26, "hip": 70, "hip_add": -3, "hip_rot": 0, "knee": 110, "ankle": -24,
+                "neck": -6, "lumbar": -26, "hip": 48, "hip_add": -3, "hip_rot": 0, "knee": 110, "ankle": -24,
                 "mtp_angle_l": -24, "mtp_angle_r": -24,
-                "elv": 72, "shoulder": 88, "shoulder_rot": -6, "elbow": 116, "pro_sup": 15, "wrist_flex": 0,
+                "elv": 72, "shoulder": 106, "shoulder_rot": -6, "elbow": 132, "pro_sup": 15, "wrist_flex": 0,
             },
-            pelvis_pos_r=(0.0, 0.42, -0.50),
-            pelvis_deg=(28.0, 0.0, 0.0),
+            pelvis_pos_r=(0.0, 0.50, -0.26),
+            pelvis_deg=(45.0, 0.0, 0.0),
             palm_dir_r=(-1.0, 0.0, 0.0),
         ),
         variants=(
             VariantSpec(
                 implement=ImplementSpec(
-                    kind="cable", mass_kg=12.0, grip="neutral", cable_anchor_r=(0.0, 2.08, 0.46), attachment="rope",
+                    kind="cable", mass_kg=30.0, grip="neutral", cable_anchor_r=(0.0, 2.08, 0.34), attachment="rope",
                 ),
                 motion=MotionPlan(
                     mode="joint_drive", duration_s=2.0, pelvis_rot_w=32.0,
