@@ -1117,8 +1117,8 @@ CORE_TEMPLATES: list[MovementTemplate] = [
     # --- crunches_extra ---
     # 1. Standing Cable Crunch: hips locked upright, pure spinal flexion rounding upper back to ~45-50 deg
     MovementTemplate(
-        ez_id="cableCrunch",
-        name="Cable Crunch",
+        ez_id="standingCableCrunch",
+        name="Standing Cable Crunch",
         stance="standing_bilateral",
         muscles=("Rectus Abdominis",),
         form={
@@ -1165,8 +1165,8 @@ CORE_TEMPLATES: list[MovementTemplate] = [
     ),
     # 2. Kneeling Cable Crunch: thighs vertical, hips hinged ~45 deg and locked, rope at temples, only the spine curls
     MovementTemplate(
-        ez_id="crunch",
-        name="Crunch",
+        ez_id="cableCrunch",
+        name="Cable Crunch",
         stance="floor_kneeling_crunch",
         muscles=("Rectus Abdominis",),
         form={
