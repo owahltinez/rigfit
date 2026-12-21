@@ -465,7 +465,7 @@ STANCES: dict[str, StanceProfile] = {
             {"type": "machine_pad", "id": "row_bench", "center": [0.0, 0.365, -0.16], "halfSize": [0.16, 0.035, 0.24]},
             {"type": "machine_pad", "id": "row_leg_b", "center": [0.0, 0.17, -0.34], "halfSize": [0.035, 0.17, 0.035], "structural": True},
             {"type": "machine_pad", "id": "row_leg_f", "center": [0.0, 0.17, 0.02], "halfSize": [0.035, 0.17, 0.035], "structural": True},
-            {"type": "machine_pad", "id": "footplate", "center": [0.0, 0.1475, 0.766], "halfSize": [0.24, 0.15, 0.025], "eulerDeg": [-25.0, 0.0, 0.0], "structural": True},
+            {"type": "machine_pad", "id": "footplate", "center": [0.0, 0.1475, 0.766], "halfSize": [0.24, 0.15, 0.025], "eulerDeg": [25.0, 0.0, 0.0], "structural": True},
         ),
         drop_to_floor=False,
         world_anchors=("pelvis_bottom",),
@@ -1300,8 +1300,8 @@ STANCES["seated_goodmorning_bench"] = replace(
     support_bodies=("calcn_l", "calcn_r", "toes_l", "toes_r"),
     static_props=(
         *[p for p in STANCES["seated_cable_row"].static_props if p.get("id") != "footplate"],
-        {"type": "machine_pad", "id": "footplate_l", "center": [0.16, 0.1475, 0.766], "halfSize": [0.08, 0.15, 0.025], "eulerDeg": [-25.0, 0.0, 0.0], "structural": True},
-        {"type": "machine_pad", "id": "footplate_r", "center": [-0.16, 0.1475, 0.766], "halfSize": [0.08, 0.15, 0.025], "eulerDeg": [-25.0, 0.0, 0.0], "structural": True},
+        {"type": "machine_pad", "id": "footplate_l", "center": [0.16, 0.1475, 0.766], "halfSize": [0.08, 0.15, 0.025], "eulerDeg": [25.0, 0.0, 0.0], "structural": True},
+        {"type": "machine_pad", "id": "footplate_r", "center": [-0.16, 0.1475, 0.766], "halfSize": [0.08, 0.15, 0.025], "eulerDeg": [25.0, 0.0, 0.0], "structural": True},
     ),
     world_anchors=(),
 )

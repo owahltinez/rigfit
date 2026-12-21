@@ -22,6 +22,7 @@ from rigfit.engine import _fit_adjustable_pads, simulate_recipe
 from rigfit.equipment import (
     lever_arc_point,
     press_handle_line,
+    prop_obbs,
     slingshot_parts,
     wrist_roller_parts,
 )
@@ -32,6 +33,7 @@ from rigfit.recipes import (
     expand_joint_ranges,
 )
 from rigfit.solved_checks import check_solved
+from rigfit.stances import STANCES
 
 ROOT = Path(__file__).resolve().parent.parent
 SOLVED_DIR = ROOT / "solved"
@@ -454,6 +456,24 @@ def test_back_rack_twist_rotates_bar_yaw(live_solved: dict[str, dict]) -> None:
     bar_x = Rotation.from_quat(res["trajectory"][-1]["solvedProps"]["bar"]["quaternion"]).apply([1.0, 0.0, 0.0])
     yaw_deg = float(np.degrees(np.arctan2(-bar_x[2], bar_x[0])))
     assert yaw_deg >= 25.0, f"back-racked barbell only yawed {yaw_deg:.1f} deg"
+
+
+def test_seated_footplates_face_up_toward_the_soles() -> None:
+    for stance_name in ("seated_cable_row", "seated_goodmorning_bench", "seated_rowing"):
+        st = STANCES[stance_name]
+        plates = [o for o in prop_obbs(list(st.static_props), include_frame=True) if "footplate" in o.name]
+        assert plates, f"{stance_name} missing footplate"
+        sole_sites = [s for s in st.support_sites if s.site.startswith(("heel_sole_", "ball_sole_"))]
+        for obb in plates:
+            thin_axis = int(np.argmin(obb.half_size))
+            face_n = obb.rot[:, thin_axis]
+            if face_n[2] > 0.0:
+                face_n = -face_n
+            assert face_n[1] > 0.0, f"{stance_name}/{obb.name} overhangs downward (normal={face_n.round(3)})"
+            for site in sole_sites:
+                site_n = np.asarray(site.normal, dtype=np.float64)
+                site_n /= np.linalg.norm(site_n)
+                assert float(face_n @ site_n) >= 0.99, f"{stance_name}/{obb.name} normal {face_n.round(3)} disagrees with {site.site} {site_n.round(3)}"
 
 
 @pytest.mark.parametrize("ex_id", [r.id for r in all_recipes()])
